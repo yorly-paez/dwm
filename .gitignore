@@ -1,0 +1,16 @@
+#Binarios
+dwm
+*.o
+
+#Archivos temporales y de respaldo
+*.orig
+*.rej
+
+#Patches
+diff/
+
+#Otros
+README
+LICENSE
+
+
