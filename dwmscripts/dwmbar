@@ -1,0 +1,60 @@
+#!/bin/bash
+
+## RAM
+mem() {
+  mem="$(free -h | awk '/^Mem/ { print $3 }' | sed s/i//g)"
+  echo -e "$mem"
+}
+
+## BATT
+power() {
+  if [ -f /sys/class/power_supply/BAT0/capacity ]; then
+    PWR=$(cat /sys/class/power_supply/BAT0/capacity)
+    echo -e "$PWR%"
+  else
+    echo -e "N/A"
+  fi
+}
+
+## VOL
+volume() {
+  VOL="$(awk -F"[][]" '/Left:/ { print $2 }' <(amixer sget Master) 2>/dev/null)"
+  if [ -z "$VOL" ]; then
+    echo -e "Muted"
+  else
+    echo -e "$VOL"
+  fi
+}
+
+## SCREEN BRIGHTNESS 
+backlight() {
+  if command -v brightnessctl &> /dev/null; then
+    # Obtener valores
+    CURRENT=$(brightnessctl get 2>/dev/null)
+    MAX=$(brightnessctl max 2>/dev/null)
+    
+    # Verificar que se obtuvieron valores válidos
+    if [ -z "$CURRENT" ] || [ -z "$MAX" ] || [ "$MAX" -eq 0 ]; then
+        echo -e "N/A"
+        return
+    fi
+    
+    # Calcular porcentaje (0-100%)
+    BLT=$(( (CURRENT * 100) / MAX ))
+    echo -e "$BLT%"
+  else
+    echo -e "N/A"
+  fi
+}
+
+## DATE
+clock() {
+  dte="$(date +"%a %d/%m %H:%M" | awk '{print toupper(substr($1,1,1)) substr($1,2), $2, $3}')"
+  echo -e "$dte"
+}
+
+## Bucle principal
+while true; do
+    xsetroot -name "|^c#5e81ac^  $(mem)^d^ |^c#b48ead^  $(power)^d^ |^c#8fbcbb^  $(volume)^d^ |^c#ebcb8b^  $(backlight)^d^ |^c#93a1a1^ $(clock)^d^"
+    sleep 5s
+done & 
