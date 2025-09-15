@@ -10,6 +10,7 @@ dwm
 diff/
 
 #Otros
+config.h
 README
 LICENSE
 
